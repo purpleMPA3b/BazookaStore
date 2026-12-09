@@ -1,0 +1,38 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.coverage
+.pytest_cache/
+staticfiles/
+media/
+backups/
+.idea/
+.vscode/
+
+# Environment secrets
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Credentials and private keys
+secrets/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Database dumps
+*.sql
+*.dump
+
+# Windows temporary files
+Thumbs.db
+Desktop.ini
+
+# Test reports
+htmlcov/

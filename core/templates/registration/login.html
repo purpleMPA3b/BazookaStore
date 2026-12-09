@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow">ВНУТРЕННИЙ ДОСТУП</p>
+  <h1>Вход сотрудника</h1>
+  <p>Используйте учебную учётную запись, созданную администратором.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">01 / КАТАЛОГ</p>
+  <h1>Проверяем наличие.</h1>
+  <p>Тестовая витрина с данными четырёх учебных магазинов.</p>
+</section>
+<form class="filter" method="get">
+  <label>Город
+    <select name="city"><option value="">Все города</option>
+      {% for city in cities %}<option value="{{ city.slug }}" {% if selected == city.slug %}selected{% endif %}>{{ city.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Поиск <input name="q" value="{{ search }}" maxlength="100" placeholder="Например, шоколад"></label>
+  <button type="submit">Найти</button>
+</form>
+<p class="muted">Найдено: {{ page.paginator.count }}</p>
+<div class="grid">
+  {% for product in page %}
+  <article class="card">
+    <p class="eyebrow">{{ product.category }}</p>
+    <h2>{{ product.title }}</h2>
+    {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+    {% for stock in product.visible_stocks %}
+    <div class="store-row"><span>{{ stock.store.name }} · {{ stock.price }} ₽</span>
+      {% if stock.is_stale %}<span class="pill stale">Уточняется</span>{% elif stock.quantity %}<span class="pill yes">В наличии</span>{% else %}<span class="pill no">Нет</span>{% endif %}
+    </div>
+    {% endfor %}
+  </article>
+  {% empty %}
+    <p>Нет доступных учебных товаров. Выполните команду seed_demo или измените поиск.</p>
+  {% endfor %}
+</div>
+<div class="pagination">
+  {% if page.has_previous %}<a href="?city={{ selected|urlencode }}&q={{ search|urlencode }}&page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?city={{ selected|urlencode }}&q={{ search|urlencode }}&page={{ page.next_page_number }}">Далее</a>{% endif %}
+</div>
+<section class="panel"><h2>Следующий этап</h2><p>Корзина и заявки будут реализованы отдельным модулем на обычных синтетических товарах. На текущем этапе персональные данные покупателей не собираются.</p></section>
+{% endblock %}

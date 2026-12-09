@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bazooka Store — учебная версия{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'catalog' %}">BAZOOKA<span> / LOCAL LAB</span></a>
+    <nav>
+      <a href="{% url 'catalog' %}">Каталог</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'staff' %}">Панель</a>
+        {% if user.is_superuser %}<a href="{% url 'local_admin:index' %}">Администрирование</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Выход</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Сотрудникам</a>
+      {% endif %}
+    </nav>
+  </header>
+  <div class="notice">Локальная учебная версия · только синтетические данные · реальные заказы и уведомления отключены</div>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Прототип ВКР · не предназначен для коммерческой эксплуатации</footer>
+</body>
+</html>
