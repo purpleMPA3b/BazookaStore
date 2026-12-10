@@ -5,3 +5,13 @@
 *.sqlite3
 media
 backups
+.env.*
+secrets/
+*.pem
+*.key
+*.pfx
+*.p12
+*.sql
+*.dump
+*.log
+logs/

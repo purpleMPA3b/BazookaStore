@@ -3,7 +3,7 @@
 <section class="hero"><p class="eyebrow">02 / СОТРУДНИКИ</p><h1>Рабочее пространство</h1><p>Доступ предоставляется только к назначенным магазинам.</p></section>
 <div class="grid">
 {% for store in stores %}
-<article class="card"><p class="eyebrow">{{ store.organization.name }}</p><h2>{{ store.name }}</h2><p>{{ store.city }}</p><strong>{{ store.product_count }} учётных позиций</strong><p class="muted">Обработка заявок будет добавлена на следующем этапе.</p></article>
+<article class="card"><p class="eyebrow">{{ store.organization.name }}</p><h2>{{ store.name }}</h2><p>{{ store.city }}</p>{% if store.can_view_catalog %}<strong>{{ store.product_count }} учётных позиций</strong><p><a href="{% url 'staff_catalog' store.pk %}">Открыть каталог магазина →</a></p>{% endif %}<p class="muted">Обработка заявок будет добавлена на следующем этапе.</p></article>
 {% empty %}<p>Нет доступных магазинов.</p>{% endfor %}
 </div>
 {% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<section class="hero"><p class="eyebrow">Внутренний каталог / {{ store.organization }}</p><h1>{{ store.name }}</h1><p>Учётные данные доступны только по назначенным правам. Локальные карточки не изменяют МойСклад.</p><a href="{% url 'staff' %}">← К магазинам</a></section>
+<form class="filter" method="get"><label>Поиск <input name="q" value="{{ search }}" maxlength="100"></label><button type="submit">Найти</button></form>
+<p class="muted">Учётных позиций: {{ page.paginator.count }}</p>
+<div class="grid">
+{% for stock in page %}
+<article class="card"><p class="eyebrow">{{ stock.product.category }}</p><h2>{{ stock.local_title|default:stock.product.title }}</h2><p class="muted">Учётное название: {{ stock.product.source_name }}</p><p>{{ stock.local_description|default:stock.product.description }}</p><p>Учётный остаток: {{ stock.quantity }} · Цена: {{ stock.price }} ₽</p><p class="muted">Обновлено: {{ stock.last_sync|date:'d.m.Y H:i' }}</p>{% if can_edit %}<a href="{% url 'edit_store_card' store.pk stock.pk %}">Редактировать карточку</a>{% endif %}</article>
+{% empty %}<p>Нет учётных позиций.</p>{% endfor %}
+</div>
+<div class="pagination">
+{% if page.has_previous %}<a href="?q={{ search|urlencode }}&page={{ page.previous_page_number }}">Назад</a>{% endif %}
+<span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="?q={{ search|urlencode }}&page={{ page.next_page_number }}">Далее</a>{% endif %}
+</div>
+{% endblock %}

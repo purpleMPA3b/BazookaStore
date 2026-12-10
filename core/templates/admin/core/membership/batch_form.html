@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'local_admin:index' %}">Главная</a> &rsaquo;
+<a href="{{ list_url }}">Назначения доступа</a> &rsaquo; {{ title }}</div>
+{% endblock %}
+{% block content %}
+<p>Выберите сотрудника, одну роль и нужные организации и магазины. Для разных ролей сохраните отдельные назначения.</p>
+{% if original %}<p><strong>Редактируется:</strong> {{ original }}. Форма заменяет только это назначение. Другие назначения сотрудника сохраняются, и их права продолжают действовать.</p>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <fieldset class="module aligned">
+    <div class="form-row{% if field.errors %} errors{% endif %}">
+      {{ field.errors }}
+      <div><label class="required" {% if field.id_for_label %}for="{{ field.id_for_label }}"{% endif %}>{{ field.label }}</label>
+      {{ field }}</div>
+      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="submit-row">
+    <input type="submit" value="Сохранить назначения" class="default">
+    <a href="{{ list_url }}" class="closelink">Отмена</a>
+    {% if original and has_delete_permission %}<a href="{{ delete_url }}" class="deletelink">Удалить это назначение</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

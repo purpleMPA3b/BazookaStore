@@ -1,0 +1,6 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<section class="hero"><p class="eyebrow">{{ store.name }} / Локальная карточка</p><h1>{{ stock.product.source_name }}</h1><p>Изменения действуют только для этого магазина во внутреннем каталоге. Учётные данные не изменяются.</p><a href="{% url 'staff_catalog' store.pk %}">← К каталогу</a></section>
+<div class="panel"><p>Учётный остаток: {{ stock.quantity }} · Цена: {{ stock.price }} ₽</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Сохранить</button></form></div>
+{% endblock %}

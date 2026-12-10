@@ -45,22 +45,39 @@ class Role(models.TextChoices):
     SELLER = "seller", "Продавец"
 
 
-ORG_ROLES = (Role.OWNER, Role.DEPUTY, Role.MERCHANDISER)
-STORE_ROLES = (Role.SENIOR, Role.SELLER)
+class RoleProfile(models.Model):
+    """Editable template of implemented capabilities; no platform-admin grants."""
+    code = models.SlugField("Код роли", max_length=20, primary_key=True)
+    name = models.CharField("Название роли", max_length=100)
+    active = models.BooleanField("Активна", default=True)
+    can_view_stores = models.BooleanField("Просмотр рабочей панели", default=False)
+    can_view_catalog = models.BooleanField("Просмотр учётного каталога", default=False)
+    can_edit_cards = models.BooleanField("Редактирование карточек магазина", default=False)
+
+    class Meta:
+        verbose_name = "роль доступа"
+        verbose_name_plural = "Роли доступа"
+        ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(condition=Q(can_view_catalog=False) | Q(can_view_stores=True), name="role_catalog_needs_stores"),
+            models.CheckConstraint(condition=Q(can_edit_cards=False) | Q(can_view_catalog=True), name="role_edit_needs_catalog"),
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class Membership(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     organization = models.ForeignKey(Organization, related_name="memberships", on_delete=models.CASCADE)
-    store = models.ForeignKey(Store, null=True, blank=True, on_delete=models.CASCADE)
-    role = models.CharField(max_length=20, choices=Role.choices)
+    store = models.ForeignKey(Store, null=True, blank=True, on_delete=models.CASCADE,
+                              help_text="Пусто: все текущие и будущие магазины организации.")
+    role = models.ForeignKey(RoleProfile, db_column="role", on_delete=models.PROTECT)
 
     class Meta:
+        verbose_name = "назначение доступа"
+        verbose_name_plural = "Назначения доступа"
         constraints = [
-            models.CheckConstraint(
-                condition=Q(role__in=ORG_ROLES, store__isnull=True) | Q(role__in=STORE_ROLES, store__isnull=False),
-                name="membership_scope_by_role",
-            ),
             models.UniqueConstraint(fields=["user", "organization", "role"],
                                     condition=Q(store__isnull=True), name="uniq_org_membership"),
             models.UniqueConstraint(fields=["user", "organization", "role", "store"],
@@ -68,19 +85,16 @@ class Membership(models.Model):
         ]
 
     def clean(self):
-        if self.store_id and self.store.organization_id != self.organization_id:
+        if self.store_id and self.organization_id and not Store.objects.filter(
+                pk=self.store_id, organization_id=self.organization_id).exists():
             raise ValidationError({"store": "Магазин должен принадлежать указанной организации."})
-        if self.role in ORG_ROLES and self.store_id:
-            raise ValidationError({"store": "Для роли организации магазин не указывается."})
-        if self.role in STORE_ROLES and not self.store_id:
-            raise ValidationError({"store": "Для роли магазина укажите магазин."})
 
     def save(self, *args, **kwargs):
         self.clean()
         return super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.user} — {self.get_role_display()}"
+        return f"{self.user} — {self.role} / {self.store or self.organization}"
 
 
 class Classification(models.TextChoices):
